@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Dashboard</title>
+<meta name="claude:search" content="The owner's dashboard for a private dance lesson business: approve or decline lesson requests, see today's lessons, manage a two-room schedule with guest teachers, add times of any length, block time off, keep student and dancer notes, and review texts and emails sent to families. A prototype admin console in the teacher's brand colour.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/owner.css">
+</head>
+<body class="owner">
+<p class="notice">Prototype owner dashboard. In the real version only the owner can sign in here. Changes show on the public site in this browser.</p>
+
+<header class="o-top">
+  <div class="o-row">
+    <div class="o-id"><b id="oName">Owner</b><span>Owner dashboard</span></div>
+    <a class="btn white sm" href="index.html">View site</a>
+  </div>
+  <nav class="o-tabs" aria-label="Dashboard">
+    <a href="#today" data-v="today">Today <span class="badge" id="nReq" hidden></span></a>
+    <a href="#calendar" data-v="calendar">Schedule</a>
+    <a href="#students" data-v="students">Students</a>
+    <a href="#teachers" data-v="teachers">Teachers</a>
+    <a href="#messages" data-v="messages">Messages</a>
+  </nav>
+</header>
+
+<main class="o-main">
+  <section class="view" id="v-today">
+    <dl class="o-stats" id="stats"></dl>
+    <div class="o-two">
+      <div>
+        <div class="o-bar"><h2>Requests</h2></div>
+        <div id="reqList"></div>
+      </div>
+      <div>
+        <div class="o-bar"><h2 id="agendaTitle">Today</h2></div>
+        <ul class="agenda" id="agenda"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-calendar" hidden>
+    <div class="o-bar">
+      <h2>Schedule</h2>
+      <div class="o-actions">
+        <button type="button" class="btn red sm" id="addBtn">Add time</button>
+        <button type="button" class="btn ghost sm" id="offBtn">Time off</button>
+      </div>
+    </div>
+    <div class="weekbar">
+      <button class="arrow" id="prevWk" type="button" aria-label="Previous week">←</button>
+      <div class="lbl" id="wkLabel"></div>
+      <button class="arrow" id="nextWk" type="button" aria-label="Next week">→</button>
+    </div>
+    <div class="days" id="days" aria-label="Days"></div>
+    <h3 class="dayname" id="dayTitle"></h3>
+    <div class="rooms" id="rooms"></div>
+  </section>
+
+  <section class="view" id="v-students" hidden>
+    <div class="o-bar">
+      <h2>Students</h2>
+      <div class="o-actions">
+        <input type="search" id="q" placeholder="Search families or dancers" aria-label="Search families or dancers">
+        <button type="button" class="btn red sm" id="famBtn">Add family</button>
+      </div>
+    </div>
+    <div id="students"></div>
+  </section>
+
+  <section class="view" id="v-teachers" hidden>
+    <div class="o-bar"><h2>Teachers</h2></div>
+    <p class="small o-lead">Guest teachers don't sign in. Assign them to times in the schedule, then copy their week to text or email it to them.</p>
+    <div class="t-list" id="teachers"></div>
+  </section>
+
+  <section class="view" id="v-messages" hidden>
+    <div class="o-bar"><h2>Messages</h2></div>
+    <p class="small o-lead">Everything the site would text or email. In the prototype nothing is actually sent.</p>
+    <div class="o-two">
+      <div><h3 class="o-h3">Reminders coming up</h3><ul class="msgs" id="remList"></ul></div>
+      <div><h3 class="o-h3">Sent</h3><ul class="msgs" id="sentList"></ul></div>
+    </div>
+  </section>
+</main>
+
+<!-- Edit one time (and its booking) -->
+<dialog id="edit" aria-labelledby="edWhen">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="edWhen"></h2>
+    <p id="edWhere"></p>
+  </div>
+  <div class="dlg-body">
+    <div id="edBooking"></div>
+    <fieldset>
+      <legend>Time</legend>
+      <div class="grid3 o-grid">
+        <div class="field"><label for="eDate">Date</label><input type="date" id="eDate"></div>
+        <div class="field"><label for="eStart">Start</label><input type="time" id="eStart" step="300"></div>
+        <div class="field"><label for="eLen">Length</label><select id="eLen"></select></div>
+        <div class="field"><label for="eRoom">Room</label><select id="eRoom"></select></div>
+        <div class="field sp2"><label for="eTeacher">Teacher</label><select id="eTeacher"></select></div>
+        <div class="field span-all" id="eLabelWrap"><label for="eLabel">Class name</label><input id="eLabel"></div>
+      </div>
+      <label class="check" id="eNotifyWrap"><input type="checkbox" id="eNotify" checked>Tell the family about changes</label>
+    </fieldset>
+    <p class="err" id="edErr" role="alert"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn ghost" id="eDelete">Delete this time</button>
+    <button type="button" class="btn red" id="eSave">Save changes</button>
+  </div>
+</dialog>
+
+<!-- Add one or more times -->
+<dialog id="add" aria-labelledby="adTitle">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="adTitle">Add time</h2>
+    <p>Add one lesson time, a row of back-to-back lessons, or repeat it weekly.</p>
+  </div>
+  <div class="dlg-body">
+    <div class="tabs" role="group" aria-label="Kind">
+      <button type="button" data-kind="lesson" aria-pressed="true">Lesson time</button>
+      <button type="button" data-kind="class" aria-pressed="false">Class or blocked time</button>
+    </div>
+    <div class="grid3 o-grid">
+      <div class="field"><label for="aDate">Date</label><input type="date" id="aDate"></div>
+      <div class="field"><label for="aStart">Start</label><input type="time" id="aStart" step="300" value="16:00"></div>
+      <div class="field"><label for="aLen">Length</label><select id="aLen"></select></div>
+      <div class="field"><label for="aRoom">Room</label><select id="aRoom"></select></div>
+      <div class="field sp2"><label for="aTeacher">Teacher</label><select id="aTeacher"></select></div>
+      <div class="field" id="aUntilWrap"><label for="aUntil">Back-to-back until <span class="opt-l">optional</span></label><input type="time" id="aUntil" step="300"></div>
+      <div class="field sp2"><label for="aRepeat">Repeat</label>
+        <select id="aRepeat"><option value="1">Just this date</option><option value="2">Weekly for 2 weeks</option><option value="4">Weekly for 4 weeks</option><option value="8">Weekly for 8 weeks</option><option value="12">Weekly for 12 weeks</option></select></div>
+      <div class="field span-all" id="aLabelWrap" hidden><label for="aLabel">What is it?</label><input id="aLabel" placeholder="Competition team rehearsal"></div>
+    </div>
+    <p class="err" id="adErr" role="alert"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn ghost" data-close>Cancel</button>
+    <button type="button" class="btn red" id="aSave">Add</button>
+  </div>
+</dialog>
+
+<!-- Time off -->
+<dialog id="off" aria-labelledby="offTitle">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="offTitle">Time off</h2>
+    <p>Removes open times in these dates. Booked lessons stay, listed below for you to move or cancel.</p>
+  </div>
+  <div class="dlg-body">
+    <div class="grid3 o-grid">
+      <div class="field"><label for="oFrom">From</label><input type="date" id="oFrom"></div>
+      <div class="field"><label for="oTo">To</label><input type="date" id="oTo"></div>
+      <div class="field"><label for="oWho">Who</label><select id="oWho"></select></div>
+    </div>
+    <div id="offResult"></div>
+    <p class="err" id="offErr" role="alert"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn ghost" data-close>Close</button>
+    <button type="button" class="btn red" id="oSave">Remove open times</button>
+  </div>
+</dialog>
+
+<!-- Decline a request -->
+<dialog id="decline" aria-labelledby="dcTitle">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="dcTitle">Decline request</h2>
+    <p id="dcWhat"></p>
+  </div>
+  <div class="dlg-body">
+    <div class="field"><label for="dcNote">Note to the family <span class="opt-l">optional</span></label>
+      <textarea id="dcNote" rows="3" placeholder="That time is taken, but Thursday at 5:00 is open."></textarea></div>
+    <div class="chips" id="dcQuick"></div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn ghost" data-close>Back</button>
+    <button type="button" class="btn red" id="dcSend">Decline and send</button>
+  </div>
+</dialog>
+
+<!-- Add a family -->
+<dialog id="fam" aria-labelledby="fmTitle">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="fmTitle">Add a family</h2>
+    <p>For families who call or text. They'll get an email to set a password and sign the waiver.</p>
+  </div>
+  <div class="dlg-body">
+    <div class="grid2">
+      <div class="field span2"><label for="mName">Parent or guardian</label><input id="mName" autocomplete="off"></div>
+      <div class="field"><label for="mEmail">Email</label><input id="mEmail" type="email" autocomplete="off"></div>
+      <div class="field"><label for="mPhone">Mobile phone</label><input id="mPhone" type="tel" autocomplete="off"></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label for="mDancer">Dancer's name</label><input id="mDancer" autocomplete="off"></div>
+      <div class="field"><label for="mAge">Age</label><input id="mAge" type="number" min="3" max="99"></div>
+      <div class="field"><label for="mStudio">Home studio</label><input id="mStudio" autocomplete="off"></div>
+    </div>
+    <p class="err" id="fmErr" role="alert"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn ghost" data-close>Cancel</button>
+    <button type="button" class="btn red" id="mSave">Add family</button>
+  </div>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/owner.js"></script>
+</body>
+</html>

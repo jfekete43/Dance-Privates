@@ -1,15 +1,41 @@
 # Dance Privates
 
-A booking website for dance teachers who teach private lessons. This is a clickable prototype to show teachers. It has a sample teacher, a sample schedule across two studio rooms, and a fake booking flow.
+A booking website template for dance teachers who sell private lessons. This is a clickable prototype for showing teachers. The sample teacher teaches competition styles (contemporary, lyrical, jazz and more). She runs two studio rooms and sometimes brings in guest teachers, but every lesson is booked through her.
 
-## What's in the prototype
+## The three pages
 
-- **Splash page**: the teacher's name and intro, the next open lesson, an about section, styles taught, lessons and prices, policies, the studio location with a floor plan, and contact details.
-- **Schedule**: a week at a time, a day at a time, with a column for each room (Studio A and Studio B). Each time shows as open, booked, a group class, or your own lesson. The teacher can only be in one room at a time, so booking 6 pm in Studio A takes 6 pm in Studio B off the board too.
-- **Booking flow**: pick an open time, make an account (or sign in), choose a lesson type and how to be reminded (text, email or both), and confirm. The confirmation shows a preview of the reminder text and email sent the day before.
-- **Your upcoming lessons**: shows a signed-in student's lessons. They can cancel online up to 24 hours before a lesson.
+| Page | Who uses it | What it does |
+| --- | --- | --- |
+| `index.html` | Families and adult dancers | Splash page and lesson requests (details below) |
+| `owner.html` | The owner only | Approves requests and runs the schedule (details below) |
+| `legal.html` | Everyone | Template policies and waiver (details below) |
 
-Everything is fake for now. The schedule is generated, and accounts and bookings are saved only in the visitor's browser (localStorage). No texts or emails are sent. **Reset demo bookings** in the footer clears it.
+**`index.html`, the public site:**
+- The teacher's intro, guest teachers, lessons and prices, and policies.
+- A weekly schedule with a column for each room. Every time shows who teaches it, and families can filter by teacher.
+- To request a time, a family makes a parent or guardian account and adds their dancer.
+- On their first booking they agree to the terms and sign the waiver.
+- They can choose text updates, with opt-in wording that meets carrier rules.
+- The time is held until the owner approves or declines it.
+
+**`owner.html`, the owner dashboard:**
+- Key figures and the requests waiting for approval (approve, decline with a note, or change the time or teacher).
+- Today's lessons.
+- A schedule to add times of any length, one-off or weekly, and to edit, move, reassign or cancel lessons.
+- Time off, and booking a student who phoned or texted.
+- Students, with waiver status and private notes on each dancer.
+- Each teacher's week, ready to copy and send to them.
+- A log of every text and email the site sends, plus the reminders coming up.
+
+**`legal.html`:** privacy policy, booking terms, liability waiver and medical release, photo and video rules, and text message terms. These are **templates** for a lawyer to review.
+
+**Try it end to end:** request a lesson on the site, then open the owner dashboard (linked in the footer) and approve it. Go back to the site and the lesson shows as confirmed. If both pages are open in tabs, each updates when the other changes.
+
+Everything is fake for now:
+- The schedule and families are sample data.
+- Data is saved only in the browser (localStorage).
+- No texts or emails are sent; the dashboard's Messages tab shows what would have gone out.
+- **Reset demo data** in the site footer starts over.
 
 ## Run it
 
@@ -28,26 +54,34 @@ Everything specific to a teacher lives in **`js/config.js`**:
 | Key | What it controls |
 | --- | --- |
 | `site` | Browser tab title and the prototype notice bar (set `sampleNotice: ""` to hide it) |
-| `teacher` | Name, intro, bio paragraphs, quick facts, styles taught, photo |
-| `studio` | Studio name, address, phone, email, parking notes |
+| `theme` | One brand colour for the whole site, plus a darker shade for dark mode |
+| `teacher` | The owner: name, intro, bio, quick facts, styles, photo |
+| `teachers` | The owner plus any guest teachers: name, role, styles, colour |
+| `studio` | Studio name, address, phone, email, parking |
 | `rooms` | One schedule column per room; `sqft` sizes the floor plan |
-| `lessons` | Lesson types, lengths and prices |
-| `booking` | Slot length, how many weeks ahead people can book, minimum notice, cancellation window, one-teacher-at-a-time rule |
-| `hours` | Weekly open hours for each room |
-| `blocks` | Weekly group classes or rehearsals that take the teacher's time |
-| `reminders` | When reminders go out, plus the text and email wording |
-| `policies` | "Before your lesson" and "Cancelling" lists |
+| `lessons` | Lesson types and their 45-minute price (other lengths are priced to match) |
+| `booking` | Default length, the lengths the owner can pick, break between lessons, how far ahead families can book, minimum notice, cancellation window |
+| `schedule` | Weekly pattern: which teacher is in which room, and when |
+| `classes` | Weekly classes or rehearsals that block a room and a teacher |
+| `messages` | Wording and timing of every email and text |
+| `policies` | The "Good to know" lists on the site |
+| `legal` | Business name and effective date for the legal page |
 
 To add a photo, put it in an `img/` folder and set `teacher.photo: "img/name.jpg"`.
 
 ## Files
 
 ```
-index.html       page structure
-css/styles.css   all styling (light and dark)
-js/config.js     the teacher's details: edit this per teacher
-js/app.js        rendering, sample schedule and booking flow
-docs/ROADMAP.md  what's missing, open questions and the plan to make it real
+index.html        public site
+owner.html        owner dashboard
+legal.html        privacy, terms, waiver, text terms
+css/styles.css    shared look (light and dark)
+css/owner.css     dashboard layout
+js/config.js      the teacher's details: edit this per teacher
+js/store.js       shared data layer: accounts, times, bookings, messages (a server later)
+js/site.js        public site behaviour
+js/owner.js       dashboard behaviour
+docs/ROADMAP.md   decisions so far, what's left, and the plan to make it real
 ```
 
 ## Next

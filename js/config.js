@@ -1,37 +1,50 @@
 /*
   Teacher configuration
   ---------------------
-  Everything specific to one teacher lives in this file. To set the site up for a
-  new teacher, copy the project and edit the values below; no other file needs to change.
+  Everything specific to one teacher (the owner) lives in this file. To set the site up
+  for a new teacher, copy the project and edit the values below. No other file needs to change.
 
-  Text values can use these placeholders, which are filled in automatically:
-  {teacher} {phone} {studio} {street} {email} {cancelHours}
-  Reminder templates can also use: {first} {lesson} {day} {time} {room}
+  Text values can use placeholders that are filled in automatically, such as
+  {teacher} {brand} {phone} {studio} {street} {email} {cancelHours}.
+  Message templates can also use {first} {dancer} {lesson} {day} {time} {with} {room} {note}.
 */
 window.STUDIO_CONFIG = {
   site: {
     title: "Marisol Vega · Private Dance Lessons",
     // Shown in a slim bar at the top. Set to "" on a real site.
-    sampleNotice: "Prototype with a sample teacher, prices and schedule. Bookings are saved only in this browser and no messages are sent.",
+    sampleNotice: "Prototype with a sample teacher, prices and schedule. Data is saved only in this browser and no messages are sent.",
   },
 
+  // One colour drives the whole look: hero, buttons, links. "night" is the hero in dark mode.
+  theme: { brand: "#c4143a", night: "#7d0d28" },
+
+  // The owner: the teacher whose site this is.
   teacher: {
     name: "Marisol Vega",
     firstName: "Marisol",
     initials: "MV",
     photo: "", // e.g. "img/marisol.jpg". Leave empty to show the monogram.
-    lede: "Private salsa, bachata and ballroom lessons for first-timers, couples and competitors.",
+    ages: "7 to adult",
+    lede: "Private lessons in contemporary, lyrical and jazz for competition dancers, from first solo to nationals.",
     bio: [
-      "Marisol grew up dancing salsa at family parties and has taught for twelve years, from couples who have never danced to students getting ready for their first competition.",
-      "Lessons are built around you: what you want to dance, where you'll dance it, and how much time you have to practise. Bring a song you love and we'll start there.",
+      "Marisol has choreographed and coached competition solos for twelve seasons. Her lessons mix clean technique with the storytelling that lifts a contemporary or lyrical piece.",
+      "Every lesson starts with what the dancer needs right now: a new solo, a cleaner turn sequence, or confidence for an audition. Parents get a short note after each lesson on what to practise.",
     ],
     facts: [
       ["Teaching since", "2014"],
-      ["Levels", "First-timer to competition"],
-      ["Lessons in", "English and Spanish"],
+      ["Levels", "Recreational to elite"],
+      ["Ages", "7 to adult"],
     ],
-    styles: ["Salsa On1", "Salsa On2", "Bachata", "Cha-cha", "Rumba", "Waltz", "Foxtrot", "Wedding first dance"],
+    styles: ["Contemporary", "Lyrical", "Jazz", "Ballet technique", "Hip hop", "Tap", "Musical theatre", "Acro", "Leaps and turns", "Improv"],
   },
+
+  // Everyone who can be assigned to a time. Only the owner signs in; guest teachers
+  // are shown on the site and in the owner's dashboard but never log in.
+  teachers: [
+    { id: "marisol", name: "Marisol Vega", short: "Marisol", role: "Owner and choreographer", owner: true, color: "#c4143a", styles: ["Contemporary", "Lyrical", "Jazz"] },
+    { id: "jordan", name: "Jordan Ellis", short: "Jordan", role: "Guest teacher", color: "#0f7c86", styles: ["Jazz", "Hip hop", "Tap"] },
+    { id: "tess", name: "Tess Okafor", short: "Tess", role: "Guest teacher", color: "#7a5af0", styles: ["Ballet technique", "Contemporary", "Acro"] },
+  ],
 
   studio: {
     name: "Maple Hall Dance Studios",
@@ -39,68 +52,110 @@ window.STUDIO_CONFIG = {
     city: "Springfield",
     phone: "(555) 014-2290",
     email: "hello@marisolvega.example",
-    parking: "Free parking behind the building. Use the side door; the lobby has shoe benches and cubbies.",
+    parking: "Free parking behind the building. Use the side door; the lobby has benches and cubbies for bags and shoes.",
   },
 
-  // Rooms shown as columns in the schedule. sqft sizes the rooms on the floor plan.
+  // Rooms shown side by side in the schedule. sqft sizes the rooms on the floor plan.
   rooms: [
-    { id: "A", name: "Studio A", detail: "Ballroom floor", sqft: 1200 },
-    { id: "B", name: "Studio B", detail: "Mirrored salsa room", sqft: 600 },
+    { id: "A", name: "Studio A", detail: "Sprung floor, full mirror wall", sqft: 1200 },
+    { id: "B", name: "Studio B", detail: "Marley floor, ballet barres", sqft: 700 },
   ],
 
+  // Prices are for 45 minutes. Other lengths are priced to match, rounded to $5.
   lessons: [
-    { id: "intro", name: "First lesson", minutes: 60, price: 65, desc: "For new students. We find your level, set goals and learn your first pattern." },
-    { id: "private", name: "Private lesson", minutes: 60, price: 95, desc: "One-on-one coaching in any style, at your pace." },
-    { id: "couple", name: "Couples lesson", minutes: 60, price: 125, desc: "You and a partner, leading and following together." },
-    { id: "wedding", name: "Wedding first dance", minutes: 60, price: 125, desc: "Simple choreography to your song, built over a few lessons." },
+    { id: "technique", name: "Technique", per45: 75, desc: "Turns, leaps, extensions and flexibility, built around the dancer's body." },
+    { id: "solo", name: "Solo cleaning", per45: 75, desc: "Polish a competition solo: spacing, timing, facials and stamina." },
+    { id: "choreo", name: "New solo choreography", per45: 85, desc: "A new routine to the dancer's music, usually over four to six lessons." },
+    { id: "duo", name: "Duo or trio", per45: 110, desc: "Two or three dancers together. The price is for the group." },
+    { id: "prep", name: "Audition and convention prep", per45: 75, desc: "Across the floor, improv, and picking up combinations fast." },
   ],
 
   payment: "Pay at the studio by card, cash or Venmo.",
 
   booking: {
-    slotMinutes: 60,
-    weeksAhead: 3, // how far ahead students can book
-    minNoticeHours: 12, // a lesson can't be booked closer than this to its start
-    cancelHours: 24, // students can cancel online up to this many hours before
-    oneTeacherAtATime: true, // booking one room blocks the same time in the other rooms
+    defaultMinutes: 45, // length of the times generated from the weekly schedule
+    lengths: [30, 45, 60, 75, 90, 120], // lengths the owner can pick when adding or editing a time
+    gapMinutes: 0, // break between back-to-back lessons
+    weeksAhead: 3, // how far ahead families can request
+    minNoticeHours: 12, // a time can't be requested closer than this to its start
+    cancelHours: 24, // families can cancel online up to this many hours before
   },
 
-  // Weekly open hours per room. Day numbers: 0 Sunday, 1 Monday ... 6 Saturday.
-  // [start hour, end hour] on a 24-hour clock. A missing day means closed.
-  hours: {
-    A: { 1: [16, 21], 2: [16, 21], 3: [17, 21], 4: [16, 21], 5: [15, 19], 6: [10, 14] },
-    B: { 1: [17, 21], 2: [12, 15], 3: [16, 21], 4: [12, 16], 5: [16, 19], 6: [11, 15] },
-  },
-
-  // Weekly commitments that take the teacher's time (group classes, rehearsals).
-  blocks: [
-    { room: "A", day: 2, start: 19, label: "Group class: Salsa 1" },
-    { room: "A", day: 4, start: 19, label: "Group class: Bachata" },
-    { room: "B", day: 3, start: 20, label: "Team rehearsal" },
+  // Weekly schedule: who teaches in which room, when. Times are 24-hour "HH:MM".
+  // Days: 0 Sunday, 1 Monday ... 6 Saturday.
+  schedule: [
+    { room: "A", teacher: "marisol", days: [1, 2, 3, 4], from: "15:30", to: "20:00" },
+    { room: "B", teacher: "marisol", days: [5], from: "15:30", to: "18:30" },
+    { room: "A", teacher: "marisol", days: [6], from: "09:00", to: "13:30" },
+    { room: "B", teacher: "jordan", days: [2, 4], from: "16:00", to: "19:45" },
+    { room: "B", teacher: "tess", days: [1, 3], from: "16:30", to: "19:30" },
+    { room: "B", teacher: "tess", days: [6], from: "10:00", to: "12:15" },
   ],
 
-  reminders: {
-    hoursBefore: 24,
-    sms: "Hi {first}! Reminder: your {lesson} with {teacher} is {day} at {time} in {room}. Reply C to confirm, or call {phone} to reschedule.",
-    emailSubject: "Your lesson with {teacher}, {day} at {time}",
-    email: "Hi {first}, see you {day} at {time} in {room} at {studio}, {street}. Wear shoes that can turn on a wood floor. Need to reschedule? Reply to this email or call {phone}.",
+  // Weekly classes or rehearsals that take a room and a teacher's time.
+  classes: [
+    { room: "A", teacher: "marisol", day: 2, from: "18:15", to: "19:15", label: "Competition team rehearsal" },
+    { room: "A", teacher: "marisol", day: 4, from: "17:45", to: "18:30", label: "Leaps and turns class" },
+  ],
+
+  // What the site sends, and when. Texts start with the business name and include opt-out wording.
+  messages: {
+    reminderHoursBefore: 24,
+    requestReceived: {
+      subject: "We got your request for {day} at {time}",
+      body: "Hi {first}, thanks for requesting a {lesson} lesson for {dancer} on {day} at {time} with {with}. {teacher} will confirm soon, usually within a day. The time is held for you until then.",
+    },
+    approved: {
+      subject: "Confirmed: {dancer}, {day} at {time}",
+      body: "Hi {first}, {dancer}'s {lesson} lesson is confirmed for {day} at {time} with {with} in {room}, {studio}, {street}. Need to change it? Reply to this email or call {phone}.",
+      sms: "{brand}: {dancer}'s lesson {day} at {time} with {with} is confirmed. {room}, {street}. Reply STOP to opt out.",
+    },
+    declined: {
+      subject: "About your request for {day} at {time}",
+      body: "Hi {first}, {teacher} can't take the {day} {time} lesson for {dancer}. {note} Please pick another time on the website, or call {phone}.",
+      sms: "{brand}: sorry, {day} at {time} isn't available for {dancer}. {note} Please pick another time online. Reply STOP to opt out.",
+    },
+    changed: {
+      subject: "Lesson change: {dancer}, now {day} at {time}",
+      body: "Hi {first}, {dancer}'s lesson has changed. It's now {day} at {time}, {minutes} minutes with {with} in {room}. Questions? Call {phone}.",
+      sms: "{brand}: {dancer}'s lesson is now {day} at {time} with {with} in {room}. Reply STOP to opt out.",
+    },
+    cancelled: {
+      subject: "Cancelled: {dancer}, {day} at {time}",
+      body: "Hi {first}, {dancer}'s lesson on {day} at {time} is cancelled. {note} You can request a new time on the website.",
+      sms: "{brand}: {dancer}'s lesson {day} at {time} is cancelled. {note} Reply STOP to opt out.",
+    },
+    reminder: {
+      subject: "See you tomorrow at {time}",
+      body: "Hi {first}, a reminder that {dancer} has a {lesson} lesson {day} at {time} with {with} in {room}. Bring water and the right shoes. To reschedule, call {phone}.",
+      sms: "{brand}: reminder, {dancer} has a lesson {day} at {time} with {with}, {room}. Reply C to confirm or STOP to opt out.",
+    },
+    // Sent to the owner when a family requests or cancels.
+    ownerNewRequest: "New request: {parent} for {dancer}, {lesson}, {day} at {time} with {with}.",
+    ownerCancelled: "{parent} cancelled {dancer}'s lesson {day} at {time} with {with}.",
   },
 
   policies: {
     before: [
-      "Wear shoes with a smooth sole that can turn. Dance shoes are great but not required.",
-      "Arrive five minutes early to change shoes; lessons start and end on time.",
-      "Bring water. Couples, bring your partner; wedding couples, bring your song.",
-      "Booking for someone under 18? A parent or guardian makes the account and stays in the building.",
+      "Wear fitted dancewear and put hair up. Bring jazz shoes, foot undies or half soles, and tap shoes for tap.",
+      "Bring the music on a phone, cut to your competition's time limit.",
+      "Arrive five minutes early to warm up; lessons start and end on time.",
+      "Parents are welcome to watch the last five minutes. Please don't post choreography online before its competition premiere.",
     ],
     cancel: [
-      "Cancel or reschedule for free up to {cancelHours} hours before your lesson, online under Your upcoming lessons.",
-      "Inside {cancelHours} hours, call or text {phone}. Late cancellations are charged half the lesson price.",
-      "A missed lesson without notice is charged in full.",
-      "If {teacher} has to cancel, you'll get a text and an email, and first pick of new times.",
+      "Requests are held until {teacher} confirms them, usually within a day. You'll get an email, and a text if you chose texts.",
+      "Cancel for free up to {cancelHours} hours before a lesson, online under Your lessons.",
+      "Inside {cancelHours} hours, call or text {phone}. Late cancellations are charged half the lesson price; no-shows are charged in full.",
+      "If a lesson has to move or change teacher, you'll hear from us right away and get first pick of new times.",
     ],
   },
 
-  // Prototype only: share of open times shown as already booked by other students.
-  demo: { bookedShare: 0.45 },
+  // Used on the legal page. These are templates: have a lawyer review them before going live.
+  legal: {
+    businessName: "Marisol Vega Dance LLC",
+    effective: "December 1, 2026",
+  },
+
+  // Prototype only: how full the sample schedule looks.
+  demo: { bookedShare: 0.42, requestShare: 0.02 },
 };
