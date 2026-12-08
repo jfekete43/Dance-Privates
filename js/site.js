@@ -7,7 +7,7 @@
 */
 {
   const D = window.DP;
-  const { C, esc, money, fill, fmtTime, fmtDate, fmtStamp, relDay, clock, startOf, keyOf, addDays, today, mondayOf, firstName } = D;
+  const { C, esc, money, fill, fmtTime, fmtDate, fmtStamp, relDay, clock, startOf, keyOf, fromKey, addDays, today, mondayOf, firstName } = D;
   const T = C.teacher, S = C.studio, B = C.booking, R = C.rooms;
   const $ = (s) => document.querySelector(s);
   D.applyTheme();
@@ -21,14 +21,6 @@
     $('#brand').textContent = T.name;
     $('#hName').textContent = T.name;
     $('#hLede').textContent = T.lede;
-    const guests = C.teachers.filter((t) => !t.owner);
-    const from = Math.min(...C.lessons.map((l) => D.price(l.id, B.defaultMinutes)));
-    const hero = [
-      ['Lessons from', `${money(from)} for ${B.defaultMinutes} min`],
-      ['Ages', T.ages],
-      ['Teachers', guests.length ? `${T.firstName} and ${guests.length} guest ${guests.length === 1 ? 'teacher' : 'teachers'}` : T.firstName],
-    ];
-    $('#hFacts').innerHTML = hero.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
 
     const p = $('#portrait');
     if (T.photo) { p.classList.add('photo'); p.innerHTML = `<img src="${esc(T.photo)}" alt="${esc(T.name)}">`; }
@@ -37,19 +29,9 @@
     $('#bio').innerHTML = T.bio.map((x) => `<p>${esc(fill(x, D.base))}</p>`).join('');
     $('#facts').innerHTML = T.facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
     $('#styles').innerHTML = T.styles.map((s) => `<li>${esc(s)}</li>`).join('');
-    $('#guestsWrap').hidden = !guests.length;
     $('#guestsNote').textContent = `All lessons are booked through ${T.firstName}. Each time in the schedule shows who teaches it.`;
-    $('#guests').innerHTML = guests.map((t) => `<div class="guest"><span class="mono" style="--c:${esc(t.color)}">${esc(t.name.split(' ').map((w) => w[0]).join(''))}</span>
-      <div><b>${esc(t.name)}</b><small>${esc(t.styles.join(', '))}</small></div></div>`).join('');
-
     $('#lessonsIntro').textContent = `Every lesson is private: one dancer, or a duo or trio, with the room to yourselves. Most lessons are ${B.defaultMinutes} minutes; other lengths are priced to match.`;
-    $('#menu').innerHTML = C.lessons.map((l) => `<li><h3>${esc(l.name)}</h3><span class="lead" aria-hidden="true"></span><span class="price">${money(l.per45)}</span>
-      <p>${esc(l.desc)} <span class="dur">45 min</span></p></li>`).join('');
-    $('#pay').textContent = `${C.payment} 30 minutes is about ${money(D.price(C.lessons[0].id, 30))}, 60 minutes about ${money(D.price(C.lessons[0].id, 60))}.`;
-    $('#schIntro').textContent = `Pick an open time. ${T.firstName} confirms requests, usually within a day, and the time is held for you until then.`;
-
     $('#before').innerHTML = C.policies.before.map((x) => `<li>${esc(fill(x, D.base))}</li>`).join('');
-    $('#cancelList').innerHTML = C.policies.cancel.map((x) => `<li>${esc(fill(x, D.base))}</li>`).join('');
 
     const tel = S.phone.replace(/[^\d+]/g, '');
     const contact = `<a href="tel:${esc(tel)}">${esc(S.phone)}</a><br><a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`;
@@ -68,6 +50,43 @@
     $('#ftCopy').textContent = C.legal.businessName || T.name;
     $('#smsFine').textContent = `By checking this box you agree to receive appointment texts from ${T.name} at the number above, about 2 to 4 per lesson. Consent isn't required to book. Message and data rates may apply. Reply STOP to opt out, HELP for help.`;
     $('#notesLabel').textContent = `Anything ${T.firstName} should know?`;
+  }
+
+  /* ---------- Parts the owner can change from the dashboard: teachers, prices, request rules ---------- */
+  const guests = () => D.teachers().filter((t) => !t.owner && t.active !== false);
+  function renderLive() {
+    const g = guests(), ls = D.lessons();
+    const from = Math.min(...ls.map((l) => D.price(l.id, B.defaultMinutes)));
+    const hero = [
+      ['Lessons from', `${money(from)} for ${B.defaultMinutes} min`],
+      ['Ages', T.ages],
+      ['Teachers', g.length ? `${T.firstName} and ${g.length} guest ${g.length === 1 ? 'teacher' : 'teachers'}` : T.firstName],
+    ];
+    $('#hFacts').innerHTML = hero.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+
+    $('#guestsWrap').hidden = !g.length;
+    $('#guests').innerHTML = g.map((t) => `<div class="guest"><span class="mono" style="--c:${esc(t.color)}" aria-hidden="true">${esc(t.name.split(' ').map((w) => w[0]).join('').slice(0, 2))}</span>
+      <div><b>${esc(t.name)}</b><small>${esc((t.styles || []).join(', '))}</small>${t.bio ? `<p>${esc(t.bio)}</p>` : ''}</div></div>`).join('');
+
+    $('#menu').innerHTML = ls.map((l) => {
+      const n = D.nextRate(l);
+      return `<li><h3>${esc(l.name)}</h3><span class="lead" aria-hidden="true"></span><span class="price">${money(D.rateNow(l))}</span>
+        <p>${esc(l.desc)} <span class="dur">45 min</span>${n ? ` <span class="dur">${money(n.per45)} from ${esc(fmtDate(fromKey(n.from)))}</span>` : ''}</p></li>`;
+    }).join('');
+    $('#pay').textContent = `${C.payment} 30 minutes is about ${money(D.price(ls[0].id, 30))}, 60 minutes about ${money(D.price(ls[0].id, 60))}.`;
+
+    const hrs = Number(D.db.settings.expiryHours);
+    $('#schIntro').textContent = `Pick an open time and send a request. ${T.firstName} confirms it${hrs ? `, and you'll hear back within ${hrs} hours` : ''}. The time is held for you until then.`;
+    $('#cancelList').innerHTML = C.policies.cancel.map((x) => `<li>${esc(fill(x, D.base))}</li>`).join('');
+
+    const aw = D.away(), soon = aw && (aw.now || aw.from - Date.now() < 14 * D.DAY), last = aw && addDays(aw.back, -1);
+    const note = $('#awayNote');
+    note.hidden = !soon;
+    if (soon) {
+      note.innerHTML = `<b>${esc(T.firstName)} is away ${aw.now ? `until ${esc(fmtDate(last))}` : `${esc(fmtDate(aw.from))} to ${esc(fmtDate(last))}`}.</b> `
+        + `${aw.now ? 'Requests' : 'Requests sent then'} are answered after ${esc(T.firstName)} is back on ${esc(fmtDate(aw.back))}${hrs ? `, within ${hrs} hours` : ''}.`
+        + `${D.db.settings.autoApproveGuests ? ' Times with a guest teacher are confirmed right away.' : ''}${aw.note ? ` ${esc(aw.note)}` : ''}`;
+    }
   }
 
   /* ---------- Hero: next open lesson ---------- */
@@ -102,7 +121,7 @@
   };
 
   function renderChips() {
-    $('#chips').innerHTML = [{ id: 'all', short: 'Any teacher' }, ...C.teachers].map((t) =>
+    $('#chips').innerHTML = [{ id: 'all', short: 'Any teacher' }, ...D.teachers().filter((t) => t.active !== false)].map((t) =>
       `<button type="button" data-who="${esc(t.id)}" aria-pressed="${who === t.id}">${t.color ? `<i class="dot" style="--c:${esc(t.color)}"></i>` : ''}${esc(t.short)}</button>`).join('');
   }
 
@@ -168,19 +187,22 @@
     $('#who').textContent = `Hi, ${firstName(u.name)}`;
     const now = Date.now(), recent = now - 7 * D.DAY;
     const list = D.db.bookings.filter((b) => b.accountId === u.id && D.slot(b.slotId)).map((b) => ({ b, s: D.slot(b.slotId) }))
-      .filter(({ b, s }) => (['requested', 'approved'].includes(b.status) && startOf(s) > now) || (b.status === 'declined' && new Date(b.decidedAt) > recent))
+      .filter(({ b, s }) => (['requested', 'approved'].includes(b.status) && startOf(s) > now) || (['declined', 'expired'].includes(b.status) && new Date(b.decidedAt) > recent))
       .sort((x, y) => startOf(x.s) - startOf(y.s));
     box.hidden = false;
     box.innerHTML = `<div class="mine-head"><h3>Your lessons</h3><span>Signed in as ${esc(u.name)}. <button type="button" class="link" data-act="signout">Sign out</button></span></div>`
       + (list.length ? `<ul>${list.map(({ b, s }) => {
         const st = startOf(s), dn = D.dancer(u, b.dancerId), late = st - now < B.cancelHours * D.HOUR;
-        const status = b.status === 'approved' ? '<span class="tag mine">Confirmed</span>' : b.status === 'requested' ? '<span class="tag minereq">Waiting for approval</span>' : '<span class="tag booked">Not available</span>';
+        const status = b.status === 'approved' ? '<span class="tag mine">Confirmed</span>' : b.status === 'requested' ? '<span class="tag minereq">Waiting for approval</span>'
+          : b.status === 'expired' ? '<span class="tag booked">Expired</span>' : '<span class="tag booked">Not available</span>';
+        const dl = b.status === 'requested' ? D.deadline(b) : null;
+        const why = b.status === 'declined' && b.ownerNote ? `. ${esc(b.ownerNote)}` : b.status === 'expired' ? ". Not confirmed in time; please pick another time" : dl ? `. Answer by ${esc(fmtStamp(dl.at))}` : '';
         let act = '';
         if (b.status === 'requested') act = `<button type="button" class="btn ghost sm" data-cancel="${esc(b.id)}">Withdraw</button>`;
         else if (b.status === 'approved') act = late ? `<small>Inside ${B.cancelHours} hours: call ${esc(S.phone)}</small>` : `<button type="button" class="btn ghost sm" data-cancel="${esc(b.id)}">Cancel</button>`;
         return `<li><div class="when"><b>${esc(fmtDate(st))}</b><small>${fmtTime(s.start)}, ${s.minutes} min</small></div>
           <div><b>${esc(dn ? dn.name : '')}</b>, ${esc(D.lesson(b.lesson).name)} <span class="muted">${money(D.lessonPrice(b))}</span>
-          <small>With ${esc(D.teacher(s.teacher).short)} in ${esc(D.room(s.room).name)}${b.status === 'declined' && b.ownerNote ? `. ${esc(b.ownerNote)}` : ''}</small></div>
+          <small>With ${esc(D.teacher(s.teacher).short)} in ${esc(D.room(s.room).name)}${why}</small></div>
           <div class="mine-act">${status}${act}</div></li>`;
       }).join('')}</ul>` : '<p class="none-yet">No upcoming lessons. Pick an open time below.</p>');
   }
@@ -194,7 +216,18 @@
 
   /* ---------- Request dialog ---------- */
   const dlg = $('#bk'), form = $('#bkForm'), done = $('#bkDone');
-  let pending = null, mode = 'new', pickDancer = null;
+  let pending = null, mode = 'new', pickDancer = null, pickLesson = null;
+
+  // Lesson choices with prices for this time, less the family's discount once they're signed in.
+  function renderLessons() {
+    if (!pending) return;
+    const u = me(), s = pending, disc = D.discountOf(u);
+    $('#bkLessons').innerHTML = D.lessons().map((l) => {
+      const q = D.quote(l.id, s, u);
+      return `<label class="opt"><input type="radio" name="lesson" value="${esc(l.id)}"${l.id === pickLesson ? ' checked' : ''}>
+        <span><b>${esc(l.name)}</b><small>${s.minutes} min</small></span><em>${q.pct ? `<s>${money(q.list)}</s> ` : ''}${money(q.price)}</em></label>`;
+    }).join('') + (disc ? `<p class="small disc">Includes your ${esc(disc.pct)}% discount${disc.reason ? `: ${esc(disc.reason.charAt(0).toLowerCase() + disc.reason.slice(1))}` : ''}.</p>` : '');
+  }
 
   function renderAcct() {
     const u = me();
@@ -204,6 +237,7 @@
     $('#acctMe').hidden = !u;
     if (u) $('#acctMeText').textContent = `${u.name}, ${u.email}`;
     document.querySelectorAll('#acctTabs [data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    renderLessons();
     const dancers = u ? u.dancers : [];
     if (!dancers.some((d) => d.id === pickDancer)) pickDancer = dancers.length ? dancers[0].id : 'new';
     $('#dancerList').hidden = !dancers.length;
@@ -221,9 +255,11 @@
     const st = startOf(s), t = D.teacher(s.teacher);
     $('#bkWhen').textContent = `${fmtDate(st, true)}, ${fmtTime(s.start)}`;
     $('#bkWhere').textContent = `${s.minutes} minutes with ${t.name} in ${D.room(s.room).name}`;
-    const pick = C.lessons.some((l) => l.id === 'technique') ? 'technique' : C.lessons[0].id;
-    $('#bkLessons').innerHTML = C.lessons.map((l) => `<label class="opt"><input type="radio" name="lesson" value="${esc(l.id)}"${l.id === pick ? ' checked' : ''}>
-      <span><b>${esc(l.name)}</b><small>${s.minutes} min</small></span><em>${money(D.price(l.id, s.minutes))}</em></label>`).join('');
+    const aw = D.away(), auto = aw && aw.now && D.db.settings.autoApproveGuests && !t.owner;
+    $('#bkNote').hidden = !(aw && aw.now);
+    $('#bkNote').textContent = !aw ? '' : auto ? `${T.firstName} is away until ${fmtDate(addDays(aw.back, -1))}, but times with ${t.short} are confirmed right away.`
+      : `${T.firstName} is away until ${fmtDate(addDays(aw.back, -1))}. Requests are answered after that.`;
+    pickLesson = D.lessons().some((l) => l.id === 'technique') ? 'technique' : D.lessons()[0].id;
     ['#fNotes', '#dName', '#dAge', '#dStudio', '#agSign'].forEach((id) => { $(id).value = ''; });
     ['#agTerms', '#agWaiver'].forEach((id) => { $(id).checked = false; });
     $('#bkErr').textContent = '';
@@ -243,6 +279,7 @@
 
   form.addEventListener('change', (e) => {
     if (e.target.name === 'dancer') { pickDancer = e.target.value; $('#dancerNew').hidden = pickDancer !== 'new'; }
+    if (e.target.name === 'lesson') pickLesson = e.target.value;
   });
 
   form.addEventListener('submit', (e) => {
@@ -283,7 +320,7 @@
     if (needsAgree) { u.agreedAt = now; u.waiver = { name: val('#agSign'), at: now }; }
     const dn = newDancer ? D.addDancer(u, newDancer) : D.dancer(u, pickDancer);
     D.db.session = u.id;
-    const lessonId = (form.querySelector('input[name=lesson]:checked') || {}).value || C.lessons[0].id;
+    const lessonId = (form.querySelector('input[name=lesson]:checked') || {}).value || D.lessons()[0].id;
     const res = D.request({ slotId: pending.id, accountId: u.id, dancerId: dn.id, lessonId, notes: val('#fNotes') });
     if (res.error) return fail(res.error);
     ['#fPw', '#lPw'].forEach((id) => { $(id).value = ''; });
@@ -293,7 +330,8 @@
 
   function showDone(b, u, dn) {
     const s = D.slot(b.slotId), st = startOf(s), l = D.lesson(b.lesson), t = D.teacher(s.teacher);
-    $('#dnTitle').textContent = `Request sent for ${firstName(dn.name)}.`;
+    const ok = b.status === 'approved', dl = ok ? null : D.deadline(b), aw = D.away();
+    $('#dnTitle').textContent = ok ? `Booked for ${firstName(dn.name)}.` : `Request sent for ${firstName(dn.name)}.`;
     $('#dnSum').innerHTML = `<dt>Lesson</dt><dd>${esc(l.name)}, ${money(D.lessonPrice(b))}</dd>
       <dt>When</dt><dd>${esc(fmtDate(st, true))}, ${D.fmtRange(s)}</dd>
       <dt>Teacher</dt><dd>${esc(t.name)}</dd>
@@ -302,8 +340,9 @@
     const send = new Date(st - C.messages.reminderHoursBefore * D.HOUR);
     const ch = u.sms ? 'email and text' : 'email';
     $('#dnNext').innerHTML = [
-      `${T.firstName} reviews the request, usually within a day. The time is held for you.`,
-      `You get a confirmation by ${ch}. You can see the status any time under Your lessons.`,
+      ok ? `It's confirmed: ${t.short} teaches this lesson while ${T.firstName} is away. A confirmation is on its way by ${ch}.`
+        : `${aw && aw.now ? `${T.firstName} is away until ${fmtDate(addDays(aw.back, -1))} and will answer` : `${T.firstName} reviews the request and answers`} by ${fmtStamp(dl.at)} at the latest. The time is held for you until then.`,
+      ok ? 'You can see it any time under Your lessons.' : `You get an answer by ${ch}. If there's no answer in time, the request expires and you're told. You can see the status any time under Your lessons.`,
       `A reminder goes out by ${ch} ${send < new Date() ? 'shortly before the lesson' : fmtStamp(send)}.`,
     ].map((x) => `<li>${esc(x)}</li>`).join('');
     const mail = D.db.outbox.filter((m) => m.channel === 'email' && m.to === u.email).slice(-1)[0];
@@ -362,7 +401,7 @@
   }
 
   /* ---------- Wiring ---------- */
-  function renderAll() { renderNext(); renderMine(); renderChips(); renderSchedule(); }
+  function renderAll() { renderLive(); renderNext(); renderMine(); renderChips(); renderSchedule(); }
 
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-slot],[data-day],[data-who],[data-cancel],[data-act],[data-mode],[data-close]');
@@ -397,5 +436,5 @@
   const stageObserver = new ResizeObserver(drawStage);
   stageObserver.observe(svg);
   D.onChange(renderAll); // the owner approved something in another tab
-  setInterval(renderAll, 5 * 60e3);
+  setInterval(() => { D.sweep(); renderAll(); }, 60e3); // times close, requests expire
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owner Dashboard</title>
-<meta name="claude:search" content="The owner's dashboard for a private dance lesson business: approve or decline lesson requests, see today's lessons, manage a two-room schedule with guest teachers, add times of any length, block time off, keep student and dancer notes, and review texts and emails sent to families. A prototype admin console in the teacher's brand colour.">
+<meta name="claude:search" content="The owner's dashboard for a private dance lesson business: approve or decline lesson requests that expire if unanswered, mark time away, manage a two-room schedule with guest teachers who get their schedules automatically, change lesson rates and family discounts, track guest teacher pay, keep student notes, and review texts and emails. A prototype admin console in the teacher's brand colour.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,13 +18,17 @@
 <header class="o-top">
   <div class="o-row">
     <div class="o-id"><b id="oName">Owner</b><span>Owner dashboard</span></div>
-    <a class="btn white sm" href="index.html">View site</a>
+    <div class="o-right">
+      <button type="button" class="o-away" id="oAway" hidden></button>
+      <a class="btn white sm" href="index.html">View site</a>
+    </div>
   </div>
   <nav class="o-tabs" aria-label="Dashboard">
     <a href="#today" data-v="today">Today <span class="badge" id="nReq" hidden></span></a>
     <a href="#calendar" data-v="calendar">Schedule</a>
     <a href="#students" data-v="students">Students</a>
     <a href="#teachers" data-v="teachers">Teachers</a>
+    <a href="#money" data-v="money">Rates and pay</a>
     <a href="#messages" data-v="messages">Messages</a>
   </nav>
 </header>
@@ -34,8 +38,10 @@
     <dl class="o-stats" id="stats"></dl>
     <div class="o-two">
       <div>
-        <div class="o-bar"><h2>Requests</h2></div>
+        <div class="o-bar"><h2>Requests</h2><button type="button" class="btn ghost sm" id="prefBtn">Expiry and time away</button></div>
+        <p class="small o-rule" id="reqRule"></p>
         <div id="reqList"></div>
+        <div id="expired"></div>
       </div>
       <div>
         <div class="o-bar"><h2 id="agendaTitle">Today</h2></div>
@@ -74,16 +80,44 @@
   </section>
 
   <section class="view" id="v-teachers" hidden>
-    <div class="o-bar"><h2>Teachers</h2></div>
-    <p class="small o-lead">Guest teachers don't sign in. Assign them to times in the schedule, then copy their week to text or email it to them.</p>
+    <div class="o-bar">
+      <h2>Teachers</h2>
+      <div class="o-actions"><button type="button" class="btn red sm" id="tAddBtn">Add guest teacher</button></div>
+    </div>
+    <p class="small o-lead">Guest teachers don't sign in. Assign them to times in the schedule; they're sent their lessons by text or email automatically. Their bios show on your site.</p>
     <div class="t-list" id="teachers"></div>
+  </section>
+
+  <section class="view" id="v-money" hidden>
+    <div class="o-bar"><h2>Rates and pay</h2></div>
+    <div class="o-bar sub">
+      <h3 class="o-h3">Guest teacher pay</h3>
+      <div class="tabs" id="payPer" role="group" aria-label="Period"></div>
+    </div>
+    <div id="pay"></div>
+    <div class="o-two even money-low">
+      <div>
+        <h3 class="o-h3">Lesson rates</h3>
+        <p class="small o-note">Prices for 45 minutes; other lengths are priced to match. Lessons already booked keep the price they were booked at.</p>
+        <ul class="rates" id="rates"></ul>
+      </div>
+      <div>
+        <h3 class="o-h3">Family discounts</h3>
+        <p class="small o-note">Set or change a family's discount under Students.</p>
+        <ul class="rates" id="discounts"></ul>
+        <div class="later">
+          <b>Coming later: billing</b>
+          <p>Each lesson becomes a pending charge here, at its booked price and discount. You check it, adjust it if needed, and send it to the family, who pays from their account. Families can only pay what you've sent.</p>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="v-messages" hidden>
     <div class="o-bar"><h2>Messages</h2></div>
     <p class="small o-lead">Everything the site would text or email. In the prototype nothing is actually sent.</p>
     <div class="o-two">
-      <div><h3 class="o-h3">Reminders coming up</h3><ul class="msgs" id="remList"></ul></div>
+      <div><h3 class="o-h3">Sent automatically, coming up</h3><ul class="msgs" id="remList"></ul></div>
       <div><h3 class="o-h3">Sent</h3><ul class="msgs" id="sentList"></ul></div>
     </div>
   </section>
@@ -212,6 +246,108 @@
   <div class="dlg-foot">
     <button type="button" class="btn ghost" data-close>Cancel</button>
     <button type="button" class="btn red" id="mSave">Add family</button>
+  </div>
+</dialog>
+
+<!-- Add or edit a guest teacher -->
+<dialog id="tch" aria-labelledby="tcTitle">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="tcTitle">Guest teacher</h2>
+    <p>Their name, styles and bio show on your site.</p>
+  </div>
+  <div class="dlg-body">
+    <div class="grid2">
+      <div class="field"><label for="tName">Full name</label><input id="tName" autocomplete="off"></div>
+      <div class="field"><label for="tShort">Name in the schedule</label><input id="tShort" autocomplete="off" placeholder="First name"></div>
+      <div class="field"><label for="tRole">Title</label><input id="tRole" autocomplete="off" placeholder="Guest teacher"></div>
+      <div class="field"><label for="tStyles">Styles</label><input id="tStyles" autocomplete="off" placeholder="Jazz, Tap, Hip hop"><small>Separate with commas.</small></div>
+      <div class="field span2"><label for="tBio">Background</label><textarea id="tBio" rows="3" placeholder="Where they trained, who they've danced with, what they're known for."></textarea><small>Two or three sentences, shown under their name on your site.</small></div>
+      <div class="field"><label for="tPhone">Mobile phone</label><input id="tPhone" type="tel" autocomplete="off"></div>
+      <div class="field"><label for="tEmail">Email</label><input id="tEmail" type="email" autocomplete="off"></div>
+    </div>
+    <fieldset>
+      <legend>Sent to them automatically</legend>
+      <label class="check top"><input type="checkbox" id="tNightly"><span id="tNightlyLbl">Their lessons for the next day, the evening before</span></label>
+      <label class="check top"><input type="checkbox" id="tChanges">A message whenever one of their lessons is booked, moved or cancelled</label>
+      <div class="field narrow"><label for="tBy">Send by</label><select id="tBy"><option value="text">Text</option><option value="email">Email</option><option value="both">Text and email</option></select></div>
+      <p class="small">Ask them first. Texts include how to opt out.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Pay</legend>
+      <div class="grid2">
+        <div class="field"><label for="tPay">How they're paid</label><select id="tPay"></select></div>
+        <div class="field" id="tRateWrap"><label for="tRate" id="tRateLbl">Rate</label><input id="tRate" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      </div>
+      <p class="small" id="tPayEx"></p>
+      <p class="small">A change applies to lessons not yet marked paid.</p>
+    </fieldset>
+    <div class="grid2 t-foot">
+      <div class="field"><label for="tColor">Colour in the schedule</label><input id="tColor" type="color"></div>
+      <label class="check top"><input type="checkbox" id="tActive">Show on your site and offer for new times</label>
+    </div>
+    <p class="err" id="tcErr" role="alert"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn ghost" data-close>Cancel</button>
+    <button type="button" class="btn red" id="tcSave">Save</button>
+  </div>
+</dialog>
+
+<!-- Request expiry and time away -->
+<dialog id="prefs" aria-labelledby="pfTitle">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="pfTitle">Requests and time away</h2>
+    <p>How long requests wait for you, and what families see while you're away.</p>
+  </div>
+  <div class="dlg-body">
+    <fieldset>
+      <legend>Unanswered requests</legend>
+      <div class="field narrow"><label for="pfExp">Expire after</label><select id="pfExp"></select></div>
+      <p class="small" id="pfExpHelp"></p>
+    </fieldset>
+    <fieldset>
+      <legend>Time away</legend>
+      <label class="check"><input type="checkbox" id="pfAway">I'll be away</label>
+      <div id="pfAwayBox" class="stack">
+        <div class="grid2">
+          <div class="field"><label for="pfFrom">First day away</label><input id="pfFrom" type="date"></div>
+          <div class="field"><label for="pfBack">Back on</label><input id="pfBack" type="date"></div>
+        </div>
+        <div class="field"><label for="pfNote">Note for families <span class="opt-l">optional</span></label><input id="pfNote" placeholder="Lessons with the guest teachers run as usual."></div>
+        <label class="check top"><input type="checkbox" id="pfAuto">While I'm away, confirm requests for guest teachers' times straight away</label>
+        <p class="small">Your site tells families you're away and when to expect an answer. Requests wait until you're back, then you have the usual time to answer them.</p>
+      </div>
+    </fieldset>
+    <p class="err" id="pfErr" role="alert"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn ghost" data-close>Cancel</button>
+    <button type="button" class="btn red" id="pfSave">Save</button>
+  </div>
+</dialog>
+
+<!-- Change a lesson rate -->
+<dialog id="rate" aria-labelledby="rtTitle">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="rtTitle">Change the rate</h2>
+    <p id="rtWhat"></p>
+  </div>
+  <div class="dlg-body">
+    <div class="grid2">
+      <div class="field"><label for="rtPrice">New price for 45 minutes ($)</label><input id="rtPrice" type="number" min="0" step="5" inputmode="numeric"></div>
+      <div class="field"><label for="rtFrom">Starting</label><input id="rtFrom" type="date"></div>
+    </div>
+    <p class="small" id="rtEx"></p>
+    <p class="small">Lessons already booked keep the price they were booked at. Lessons on or after the start date use the new price.</p>
+    <div id="rtNext"></div>
+    <p class="err" id="rtErr" role="alert"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn ghost" data-close>Cancel</button>
+    <button type="button" class="btn red" id="rtSave">Save rate</button>
   </div>
 </dialog>
 
