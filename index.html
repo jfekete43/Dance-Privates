@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dance Privates Prototype</title>
+<meta name="claude:search" content="A prototype website for a private dance teacher: an introduction, lessons and prices, and a weekly schedule of open lesson times in two studio rooms that visitors book after creating an account. Booking shows a preview of the text and email reminder sent the day before, and booked lessons can be cancelled. Red and maple-wood design with dance-step footprints on a studio floor. Similar to a studio booking page or appointment scheduler.">
+<meta name="description" content="Private dance lessons: meet the teacher, see lessons and prices, and book an open time online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<p class="notice" id="notice"></p>
+
+<header class="hero" id="top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top" id="brand">Dance lessons</a>
+    <div class="links">
+      <a href="#about">About</a>
+      <a href="#lessons">Lessons</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#policies">Policies</a>
+      <a href="#visit">Visit</a>
+    </div>
+    <a class="who" id="who" href="#schedule" hidden></a>
+    <a class="btn white sm" href="#schedule">Book a lesson</a>
+  </nav>
+  <div class="hero-main">
+    <div class="hero-copy">
+      <h1 id="hName">Private dance lessons</h1>
+      <p class="lede" id="hLede"></p>
+      <div class="cta">
+        <a class="btn white" href="#schedule">See open times</a>
+        <a class="btn outline" href="#lessons">Lessons and prices</a>
+      </div>
+      <dl class="hero-facts" id="hFacts"></dl>
+    </div>
+    <aside class="next" id="next" aria-live="polite"></aside>
+  </div>
+  <div class="floor"><svg id="floor" role="img" aria-label="Footprints of a salsa basic step on a studio floor"></svg></div>
+</header>
+
+<main>
+  <section class="band" id="about">
+    <div class="wrap about">
+      <div class="portrait" id="portrait"></div>
+      <div>
+        <h2 id="aboutTitle">About</h2>
+        <div class="bio" id="bio"></div>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <div class="styles">
+        <h3>Styles taught</h3>
+        <ul id="styles"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band soft" id="lessons">
+    <div class="wrap split">
+      <div>
+        <h2>Lessons and prices</h2>
+        <p class="intro">Every lesson is private: just you, or you and your partner, with the floor to yourselves.</p>
+        <p class="small" id="pay"></p>
+      </div>
+      <ol class="menu" id="menu"></ol>
+    </div>
+  </section>
+
+  <section class="band" id="schedule">
+    <div class="wrap">
+      <div class="sch-head">
+        <div>
+          <h2>Book a lesson</h2>
+          <p>Pick an open time in either room. You'll make an account, and get a text or email reminder the day before.</p>
+        </div>
+        <ul class="legend" aria-label="Key">
+          <li><i class="sw-open"></i>Open</li>
+          <li><i class="sw-booked"></i>Booked</li>
+          <li><i class="sw-class"></i>Class</li>
+          <li><i class="sw-mine"></i>Yours</li>
+        </ul>
+      </div>
+      <div class="mine" id="mine" hidden></div>
+      <div class="weekbar">
+        <button class="arrow" id="prevWk" type="button" aria-label="Previous week">←</button>
+        <div class="lbl" id="wkLabel"></div>
+        <button class="arrow" id="nextWk" type="button" aria-label="Next week">→</button>
+      </div>
+      <div class="days" id="days" aria-label="Days"></div>
+      <h3 class="dayname" id="dayTitle"></h3>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="band soft" id="policies">
+    <div class="wrap three">
+      <div>
+        <h2>Good to know</h2>
+      </div>
+      <div>
+        <h3>Before your lesson</h3>
+        <ul class="ticks" id="before"></ul>
+      </div>
+      <div>
+        <h3>Cancelling and rescheduling</h3>
+        <ul class="ticks" id="cancelList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="visit">
+    <div class="wrap visit">
+      <div>
+        <h2>Visit the studio</h2>
+        <address id="addr"></address>
+        <p id="parking"></p>
+        <p id="contact"></p>
+      </div>
+      <figure class="plan-fig">
+        <div class="plan" id="plan"></div>
+        <figcaption class="small">Floor plan. Mirrors run along the top wall of each room.</figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p class="foot-name" id="ftName"></p>
+      <p id="ftAddr"></p>
+    </div>
+    <div>
+      <p id="ftContact"></p>
+    </div>
+    <div>
+      <p class="small" id="ftNote">This is a prototype. Bookings live in this browser only.</p>
+      <button class="btn outline sm" id="reset" type="button">Reset demo bookings</button>
+    </div>
+  </div>
+  <p class="wrap small">© <span id="yr"></span> <span id="ftCopy"></span></p>
+</footer>
+
+<dialog id="bk" aria-labelledby="bkWhen">
+  <div class="dlg-head">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h2 id="bkWhen"></h2>
+    <p id="bkWhere"></p>
+  </div>
+  <form id="bkForm" novalidate>
+    <div class="dlg-body">
+      <fieldset>
+        <legend>Lesson</legend>
+        <div class="opts" id="bkLessons"></div>
+      </fieldset>
+      <fieldset id="acct">
+        <legend>Your account</legend>
+        <div class="tabs" id="acctTabs" role="group" aria-label="Account">
+          <button type="button" data-mode="new" aria-pressed="true">New here</button>
+          <button type="button" data-mode="old" aria-pressed="false">I have an account</button>
+        </div>
+        <div class="grid2" id="acctNew">
+          <div class="field span2"><label for="fName">Full name</label><input id="fName" autocomplete="name"></div>
+          <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email"></div>
+          <div class="field"><label for="fPhone">Mobile phone</label><input id="fPhone" type="tel" autocomplete="tel" placeholder="(555) 123-4567"></div>
+          <div class="field span2"><label for="fPw">Password</label><input id="fPw" type="password" autocomplete="new-password"><small>At least 8 characters.</small></div>
+        </div>
+        <div class="grid2" id="acctOld" hidden>
+          <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email"></div>
+          <div class="field"><label for="lPw">Password</label><input id="lPw" type="password" autocomplete="current-password"></div>
+          <small class="span2">Prototype: any password works for an account made in this browser.</small>
+        </div>
+        <div class="me" id="acctMe" hidden><span id="acctMeText"></span><button type="button" class="link" data-act="switch">Not you?</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Reminder the day before</legend>
+        <label class="check"><input type="checkbox" id="rSms" checked>Text me</label>
+        <label class="check"><input type="checkbox" id="rEmail" checked>Email me</label>
+        <p class="fine" id="smsFine"></p>
+      </fieldset>
+      <div class="field">
+        <label for="fNotes" id="notesLabel">Anything to know before the lesson?</label>
+        <textarea id="fNotes" rows="2" placeholder="Wedding date, injuries, a song you love"></textarea>
+      </div>
+      <p class="err" id="bkErr" role="alert"></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" data-close>Back</button>
+      <button type="submit" class="btn red">Confirm booking</button>
+    </div>
+  </form>
+  <div id="bkDone" hidden>
+    <div class="dlg-body">
+      <h3 id="dnTitle"></h3>
+      <dl class="sum" id="dnSum"></dl>
+      <div>
+        <h4 class="remh">Your reminder</h4>
+        <div class="rem" id="dnRem"></div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn red" data-close>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
